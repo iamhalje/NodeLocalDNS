@@ -1,0 +1,24 @@
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: nodelocaldns
+spec:
+  jobLabel: nodelocaldns
+  namespaceSelector:
+    matchNames:
+      - kube-system
+  podMetricsEndpoints:
+    - port: metrics
+      relabelConfigs:
+        - source_labels: [__meta_kubernetes_pod_node_name]
+          target_label: instance
+        - replacement: nodelocaldns
+          target_label: job
+        - replacement: nodelocaldns
+          target_label: service
+        - regex:  "^(pod|container|namespace|endpoint)$"
+          action: labeldrop
+  selector:
+    matchLabels:
+      k8s-app: node-local-dns
